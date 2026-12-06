@@ -22,8 +22,19 @@ OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE)
+    out_path = os.path.join(OUT_DIR, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+    # Verify the write: read it back and confirm exactly the line plus
+    # one trailing newline landed on disk, so a silent partial write can
+    # never ship as a valid entry.
+    with open(out_path, "r", encoding="utf-8") as f:
+        landed = f.read()
+    if landed != LINE + "\n":
+        raise SystemExit(
+            f"entry write verification failed: expected {len(LINE) + 1} bytes, "
+            f"got {len(landed)} bytes"
+        )
 
 
 if __name__ == "__main__":
